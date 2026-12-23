@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Account | CampusConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* PROFILE ICON */
+
+        .profile-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-button {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: none;
+            background: #343a70;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-button:hover {
+            background: #252b5b;
+        }
+
+        /* DROPDOWN MENU */
+
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 55px;
+            width: 240px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            padding: 10px;
+            z-index: 1000;
+        }
+
+        .profile-menu:hover .profile-dropdown,
+        .profile-menu:focus-within .profile-dropdown,
+        .profile-menu.open .profile-dropdown {
+            display: block;
+        }
+
+        .profile-dropdown a {
+            display: block;
+            padding: 12px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .profile-dropdown a:hover {
+            background: #f0f1fa;
+            color: #343a70;
+        }
+
+        .dropdown-user {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 5px;
+        }
+
+        .dropdown-user strong {
+            display: block;
+            color: #343a70;
+        }
+
+        .dropdown-user small {
+            color: #777;
+            overflow-wrap: anywhere;
+        }
+
+        .logout-link {
+            color: #d33 !important;
+        }
+
+        /* PERSONAL INFORMATION */
+
+        .profile-section {
+            padding: 50px 8%;
+            background: #f5f6fb;
+            scroll-margin-top: 30px;
+        }
+
+        .profile-card {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+
+        .profile-card h2 {
+            color: #343a70;
+            margin-bottom: 25px;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .profile-detail {
+            padding: 15px;
+            background: #f7f8fc;
+            border-radius: 9px;
+        }
+
+        .profile-detail span {
+            display: block;
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .profile-detail strong {
+            color: #252943;
+            overflow-wrap: anywhere;
+        }
+
+        .account-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-heading {
+            scroll-margin-top: 30px;
+        }
+
+        .status-text {
+            font-weight: bold;
+        }
+
+        .registered-status {
+            color: #168447;
+        }
+
+        .cancelled-status {
+            color: #c33;
+        }
+
+        .cancel-button {
+            cursor: pointer;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 10px 0;
+            background: #e9f7ee;
+            color: #176b39;
+            border-radius: 7px;
+        }
+
+        /* ACCOUNT FORMS */
+
+        .account-form {
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 1px solid #e5e7ef;
+            scroll-margin-top: 30px;
+        }
+
+        .account-form h3 {
+            color: #343a70;
+            margin-bottom: 10px;
+        }
+
+        .account-form p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d6d8e2;
+            border-radius: 7px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #343a70;
+        }
+
+        .account-form button {
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        @media (max-width: 650px) {
+
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-section {
+                padding: 30px 15px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            Campus<span>Connect</span>
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('home') }}">
+                Home
+            </a>
+
+            <a href="{{ url_for('events') }}">
+                Explore Events
+            </a>
+
+        </nav>
+
+        <!-- ROUND STUDENT PROFILE ICON -->
+
+        <div class="profile-menu" id="profileMenu">
+
+            <button
+                type="button"
+                class="profile-button"
+                id="profileButton"
+                aria-label="Open student account menu"
+                aria-expanded="false"
+            >
+                {{ student.full_name[0]|upper }}
+            </button>
+
+            <!-- PROFILE DROPDOWN -->
+
+            <div class="profile-dropdown">
+
+                <div class="dropdown-user">
+
+                    <strong>
+                        {{ student.full_name }}
+                    </strong>
+
+                    <small>
+                        {{ student.email }}
+                    </small>
+
+                </div>
+
+                <a href="#personal-information">
+                    👤 Personal Information
+                </a>
+
+                <a href="#edit-profile">
+                    ✏️ Edit Profile
+                </a>
+
+                <a href="#change-password">
+                    🔒 Change Password
+                </a>
+
+                <a href="#my-registrations">
+                    📅 My Event Registrations
+                </a>
+
+                <a href="{{ url_for('events') }}">
+                    🎓 Explore Events
+                </a>
+
+                <a href="{{ url_for('logout') }}"
+                   class="logout-link">
+                    ↪ Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- WELCOME SECTION -->
+
+    <section class="dashboard-section">
+
+        <div class="dashboard-card">
+
+            <p class="tagline">
+                STUDENT ACCOUNT
+            </p>
+
+            <h1>
+                Welcome, {{ student.full_name }}!
+            </h1>
+
+            <p>
+                Welcome to CampusConnect.
+                Discover college activities and manage
+                your event registrations in one place.
+            </p>
+
+            <a href="{{ url_for('events') }}"
+               class="primary-button">
+                Explore Events →
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- FLASH MESSAGES -->
+
+    <section class="events-section">
+
+        {% with messages = get_flashed_messages() %}
+
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+    </section>
+
+
+    <!-- PERSONAL INFORMATION -->
+
+    <section class="profile-section"
+             id="personal-information">
+
+        <div class="profile-card">
+
+            <div class="account-heading">
+
+                <p class="tagline">
+                    MY ACCOUNT
+                </p>
+
+                <h2>
+                    Personal Information
+                </h2>
+
+                <p>
+                    Your registered student account details.
+                </p>
+
+            </div>
+
+            <div class="profile-details">
+
+                <div class="profile-detail">
+
+                    <span>Full Name</span>
+
+                    <strong>
+                        {{ student.full_name }}
+                    </strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>Email Address</span>
+
+                    <strong>
+                        {{ student.email }}
+                    </strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>University Seat Number</span>
+
+                    <strong>
+                        {{ student.usn }}
+                    </strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>Department</span>
+
+                    <strong>
+                        {{ student.department }}
+                    </strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>Year of Study</span>
+
+                    <strong>
+                        {{ student.year_of_study }}
+                    </strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>Account Type</span>
+
+                    <strong>
+                        Student
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- EDIT PROFILE FORM -->
+
+            <div class="account-form" id="edit-profile">
+
+                <h3>Edit Profile</h3>
+
+                <p>
+                    Update your contact and academic details below.
+                    Your USN cannot be changed here.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('update_profile') }}">
+
+                    <div class="profile-details">
+
+                        <div class="form-group">
+
+                            <label for="full_name">
+                                Full Name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="full_name"
+                                name="full_name"
+                                value="{{ student.full_name }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="email">
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="{{ student.email }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="department">
+                                Department
+                            </label>
+
+                            <input
+                                type="text"
+                                id="department"
+                                name="department"
+                                value="{{ student.department }}"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="year_of_study">
+                                Year of Study
+                            </label>
+
+                            <input
+                                type="text"
+                                id="year_of_study"
+                                name="year_of_study"
+                                value="{{ student.year_of_study }}"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button">
+                        Save Profile Changes
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- CHANGE PASSWORD FORM -->
+
+            <div class="account-form" id="change-password">
+
+                <h3>Change Password</h3>
+
+                <p>
+                    Enter your current password, then choose
+                    a new password with at least 8 characters.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('change_password') }}">
+
+                    <div class="profile-details">
+
+                        <div class="form-group">
+
+                            <label for="current_password">
+                                Current Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="current_password"
+                                name="current_password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="new_password">
+                                New Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="new_password"
+                                name="new_password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="confirm_password">
+                                Confirm New Password
+                            </label>
+
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button">
+                        Update Password
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MY EVENT REGISTRATIONS -->
+
+    <section class="events-section"
+             id="my-registrations">
+
+        <div class="section-heading">
+
+            <div>
+
+                <p class="tagline">
+                    YOUR CAMPUS ACTIVITIES
+                </p>
+
+                <h2>
+                    My Event Registrations
+                </h2>
+
+                <p>
+                    View and manage the events you have registered for.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="event-grid">
+
+            {% for registration in registrations %}
+
+                <div class="event-card">
+
+                    <div class="event-label">
+                        MY EVENT
+                    </div>
+
+                    <div class="event-content">
+
+                        <h3>
+                            {{ registration.event_name }}
+                        </h3>
+
+                        <p>
+                            {{ registration.description or "No event description available." }}
+                        </p>
+
+                        <div class="event-details">
+
+                            <span>
+                                📅 {{ registration.event_date }}
+                            </span>
+
+                            <span>
+                                📍 {{ registration.venue }}
+                            </span>
+
+                            <span>
+                                Registration:
+                                {{ registration.registration_date }}
+                            </span>
+
+                            <span>
+                                Status:
+
+                                {% if registration.status == 'Registered' %}
+
+                                    <strong class="status-text registered-status">
+                                        Registered
+                                    </strong>
+
+                                {% else %}
+
+                                    <strong class="status-text cancelled-status">
+                                        Cancelled
+                                    </strong>
+
+                                {% endif %}
+
+                            </span>
+
+                        </div>
+
+
+                        {% if registration.status == 'Registered' %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'cancel_registration',
+                                    registration_id=registration.registration_id
+                                ) }}"
+                                onsubmit="return confirm('Are you sure you want to cancel this registration?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="cancel-button"
+                                >
+                                    Cancel Registration
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <p class="cancelled-text">
+                                This registration has been cancelled.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <h3>
+                        No Registrations Yet
+                    </h3>
+
+                    <p>
+                        You have not registered for any events yet.
+                        Explore college events and participate
+                        in exciting activities.
+                    </p>
+
+                    <a href="{{ url_for('events') }}"
+                       class="primary-button">
+                        Explore Events →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <h3>CampusConnect</h3>
+
+        <p>
+            Connecting Students. Creating Experiences.
+        </p>
+
+        <p>
+            © 2026 CampusConnect. All rights reserved.
+        </p>
+
+    </footer>
+
+
+    <!-- PROFILE MENU SCRIPT -->
+
+    <script>
+
+        const profileMenu = document.getElementById("profileMenu");
+        const profileButton = document.getElementById("profileButton");
+
+        profileButton.addEventListener("click", function(event) {
+
+            event.stopPropagation();
+
+            profileMenu.classList.toggle("open");
+
+            const isOpen = profileMenu.classList.contains("open");
+
+            profileButton.setAttribute(
+                "aria-expanded",
+                isOpen
+            );
+
+        });
+
+
+        document.addEventListener("click", function(event) {
+
+            if (!profileMenu.contains(event.target)) {
+
+                profileMenu.classList.remove("open");
+
+                profileButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+            }
+
+        });
+
+
+        document.querySelectorAll(".profile-dropdown a").forEach(function(link) {
+
+            link.addEventListener("click", function() {
+
+                profileMenu.classList.remove("open");
+
+                profileButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+
+            });
+
+        });
+
+    </script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

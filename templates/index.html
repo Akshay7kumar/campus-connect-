@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusConnect | College Events</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+
+        <div class="logo">
+            Campus<span>Connect</span>
+        </div>
+
+        <nav>
+            <a href="/" class="active">Home</a>
+            <a href="/events">Explore Events</a>
+            <a href="#about">About</a>
+        </nav>
+
+        {% if session.get('user_id') %}
+
+            {% if session.get('role') == 'admin' %}
+                <a href="/admin" class="nav-button">Admin Dashboard</a>
+            {% else %}
+                <a href="/dashboard" class="nav-button">My Dashboard</a>
+            {% endif %}
+
+        {% else %}
+
+            <a href="/login" class="nav-button">Login</a>
+
+        {% endif %}
+
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <p class="tagline">
+                YOUR CAMPUS. YOUR COMMUNITY.
+            </p>
+
+            <h1>
+                Discover Events.<br>
+                Create Memories.
+            </h1>
+
+            <p class="hero-description">
+                Explore exciting college events, participate in competitions,
+                attend workshops and connect with your campus community.
+                Your next unforgettable experience starts here.
+            </p>
+
+            <a href="/events" class="primary-button">
+                Explore Events →
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- UPCOMING EVENTS -->
+    <section class="events-section">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="tagline">WHAT'S HAPPENING?</p>
+                <h2>Upcoming Events</h2>
+            </div>
+
+            <a href="/events" class="view-all">
+                View All Events →
+            </a>
+
+        </div>
+
+
+        <div class="event-grid">
+
+            {% for event in events %}
+
+                <div class="event-card">
+
+                    <div class="event-label">
+                        CAMPUS EVENT
+                    </div>
+
+                    <div class="event-content">
+
+                        <h3>
+                            {{ event.event_name }}
+                        </h3>
+
+                        <p>
+                            {{ event.description or "Discover this exciting campus event and be part of the experience." }}
+                        </p>
+
+                        <div class="event-details">
+
+                            <span>
+                                📅 {{ event.event_date }}
+                            </span>
+
+                            <span>
+                                📍 {{ event.venue }}
+                            </span>
+
+                        </div>
+
+                        <a href="/events" class="event-link">
+                            View Details →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="no-results">
+
+                    <h3>No Upcoming Events</h3>
+
+                    <p>
+                        There are currently no upcoming events.
+                        Please check again later.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+    <section class="about-section" id="about">
+
+        <p class="tagline">ABOUT CAMPUSCONNECT</p>
+
+        <h2>
+            Everything Happening on Campus, One Place.
+        </h2>
+
+        <p>
+            CampusConnect makes it easier for students to discover events,
+            register for activities and stay connected with campus life.
+            From technical competitions to cultural celebrations,
+            everything is brought together in one platform.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <h3>CampusConnect</h3>
+
+        <p>
+            Connecting Students. Creating Experiences.
+        </p>
+
+        <p>
+            © 2026 CampusConnect. All rights reserved.
+        </p>
+
+    </footer>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

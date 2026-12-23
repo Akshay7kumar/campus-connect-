@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registration Management | CampusConnect</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #20243a;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        .muted {
+            color: #777;
+        }
+
+        .back {
+            color: white;
+            background: #343a70;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000b;
+        }
+
+        .stat-card h2 {
+            margin: 10px 0 0;
+            color: #343a70;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 11px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        button {
+            background: #343a70;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow-x: auto;
+            padding: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f6f7fb;
+            color: #343a70;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .registered {
+            background: #d9f5e4;
+            color: #16713b;
+        }
+
+        .cancelled {
+            background: #ffe0e0;
+            color: #b52b2b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Registration Management</h1>
+            <p class="muted">
+                View and monitor student event registrations.
+            </p>
+        </div>
+
+        <a class="back" href="{{ url_for('admin_dashboard') }}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p class="muted">Total Registrations</p>
+            <h2>{{ total_registrations }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p class="muted">Active Registrations</p>
+            <h2>{{ active_registrations }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p class="muted">Cancelled Registrations</p>
+            <h2>{{ cancelled_registrations }}</h2>
+        </div>
+
+    </div>
+
+    <form method="GET"
+          action="{{ url_for('admin_registrations') }}"
+          class="filters">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search student or event..."
+            value="{{ search }}"
+        >
+
+        <select name="event_id">
+            <option value="">All Events</option>
+
+            {% for event in event_list %}
+                <option
+                    value="{{ event.event_id }}"
+                    {% if selected_event|string == event.event_id|string %}
+                        selected
+                    {% endif %}
+                >
+                    {{ event.event_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="status">
+            <option value="">All Statuses</option>
+
+            <option value="Registered"
+                {% if selected_status == "Registered" %}selected{% endif %}>
+                Registered
+            </option>
+
+            <option value="Cancelled"
+                {% if selected_status == "Cancelled" %}selected{% endif %}>
+                Cancelled
+            </option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+
+        <a href="{{ url_for('admin_registrations') }}"
+           style="padding:11px; color:#343a70;">
+            Clear
+        </a>
+
+    </form>
+
+    <div class="table-container">
+
+        <h3>Student Registration Records</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>USN</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Event</th>
+                    <th>Event Date</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in registrations %}
+
+                <tr>
+                    <td>{{ item.registration_id }}</td>
+                    <td>{{ item.full_name }}</td>
+                    <td>{{ item.usn }}</td>
+                    <td>{{ item.email }}</td>
+                    <td>{{ item.department }}</td>
+                    <td>{{ item.event_name }}</td>
+                    <td>{{ item.event_date }}</td>
+                    <td>{{ item.registration_date }}</td>
+
+                    <td>
+                        {% if item.status == "Registered" %}
+                            <span class="status registered">
+                                Registered
+                            </span>
+                        {% else %}
+                            <span class="status cancelled">
+                                Cancelled
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="9" class="empty">
+                        No registration records found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

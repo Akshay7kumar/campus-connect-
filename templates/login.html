@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CampusConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .login-choice {
+            max-width: 850px;
+            margin: 70px auto;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .choice-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 35px;
+        }
+
+        .choice-card {
+            padding: 35px 25px;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            text-decoration: none;
+            color: inherit;
+            transition: 0.3s;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .choice-card h2 {
+            margin: 15px 0;
+        }
+
+        .choice-icon {
+            font-size: 55px;
+        }
+
+        .choice-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #5145cd;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .choice-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-choice">
+        <h1>Welcome to CampusConnect</h1>
+        <p>Please select your account type to continue.</p>
+
+        <div class="choice-container">
+
+            <a href="{{ url_for('student_login') }}" class="choice-card">
+                <div class="choice-icon">🎓</div>
+                <h2>Student Login</h2>
+                <p>Login to explore college events and manage your registrations.</p>
+                <span class="choice-button">Student Login</span>
+            </a>
+
+            <a href="{{ url_for('admin_login') }}" class="choice-card">
+                <div class="choice-icon">🛡️</div>
+                <h2>Admin Login</h2>
+                <p>Login to manage events, registrations and student activities.</p>
+                <span class="choice-button">Admin Login</span>
+            </a>
+
+        </div>
+
+        <p style="margin-top: 30px;">
+            New student?
+            <a href="{{ url_for('register') }}">Create an account</a>
+        </p>
+
+        <p><a href="{{ url_for('home') }}">Back to Home</a></p>
+    </div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

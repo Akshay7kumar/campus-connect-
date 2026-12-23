@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ page_title }} | CampusConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-layout">
+
+        <aside class="admin-sidebar">
+
+            <div class="admin-logo">
+                Campus<span>Connect</span>
+            </div>
+
+            <p class="sidebar-label">ADMIN MENU</p>
+
+            <a href="/admin" class="sidebar-link">
+                ▦ Dashboard
+            </a>
+
+            <a href="/admin/events/add" class="sidebar-link active">
+                ＋ Add Event
+            </a>
+
+            <a href="/" class="sidebar-link">
+                ⌂ Visit Website
+            </a>
+
+            <a href="/logout" class="sidebar-link logout-link">
+                ↪ Logout
+            </a>
+
+        </aside>
+
+
+        <main class="admin-main">
+
+            <div class="admin-topbar">
+                <div>
+                    <p class="tagline">EVENT MANAGEMENT</p>
+                    <h1>{{ page_title }}</h1>
+                </div>
+
+                <a href="/admin" class="edit-button">
+                    Back to Dashboard
+                </a>
+            </div>
+
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+
+            <div class="event-form-card">
+
+                <form method="POST">
+
+                    <label>Event Name</label>
+
+                    <input
+                        type="text"
+                        name="event_name"
+                        value="{{ event.event_name if event else '' }}"
+                        required
+                    >
+
+
+                    <label>Event Description</label>
+
+                    <textarea
+                        name="description"
+                        rows="4"
+                    >{{ event.description if event else '' }}</textarea>
+
+
+                    <label>Event Date</label>
+
+                    <input
+                        type="date"
+                        name="event_date"
+                        value="{{ event.event_date if event else '' }}"
+                        required
+                    >
+
+
+                    <label>Venue</label>
+
+                    <input
+                        type="text"
+                        name="venue"
+                        value="{{ event.venue if event else '' }}"
+                        required
+                    >
+
+
+                    <label>Event Category</label>
+
+                    <select name="category_id" required>
+
+                        <option value="">
+                            Select Category
+                        </option>
+
+                        {% for category in categories %}
+
+                            <option
+                                value="{{ category.category_id }}"
+                                {% if event and event.category_id == category.category_id %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ category.category_name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+
+                    <label>Maximum Participants</label>
+
+                    <input
+                        type="number"
+                        name="max_participants"
+                        min="1"
+                        value="{{ event.max_participants if event else 100 }}"
+                        required
+                    >
+
+
+                    <label>Event Status</label>
+
+                    <select name="status" required>
+
+                        {% for status in ['Draft', 'Published', 'Completed', 'Cancelled'] %}
+
+                            <option
+                                value="{{ status }}"
+                                {% if event and event.status == status %}
+                                    selected
+                                {% elif not event and status == 'Published' %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ status }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+
+                    <button type="submit" class="auth-button">
+                        {{ 'Update Event' if event else 'Create Event' }}
+                    </button>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Details - CampusConnect</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4f5fb;
+            font-family: Arial, sans-serif;
+            color: #25243a;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .back-button {
+            background: #5145cd;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .detail-item p {
+            color: #77758a;
+            margin-bottom: 7px;
+        }
+
+        .detail-item h3 {
+            margin: 0;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f2f0ff;
+            color: #5145cd;
+        }
+
+        .empty {
+            text-align: center;
+            color: #77758a;
+            padding: 25px;
+        }
+
+        @media(max-width: 600px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Student Details</h1>
+            <p>Complete student information and event history.</p>
+        </div>
+
+        <a href="{{ url_for('admin_students') }}"
+           class="back-button">
+            ← Back to Students
+        </a>
+    </div>
+
+    <!-- STUDENT INFORMATION -->
+
+    <div class="card">
+
+        <h2>👨‍🎓 Personal Information</h2>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <p>Student ID</p>
+                <h3>{{ student.student_id }}</h3>
+            </div>
+
+            <div class="detail-item">
+                <p>Full Name</p>
+                <h3>{{ student.full_name }}</h3>
+            </div>
+
+            <div class="detail-item">
+                <p>USN</p>
+                <h3>{{ student.usn }}</h3>
+            </div>
+
+            <div class="detail-item">
+                <p>Email Address</p>
+                <h3>{{ student.email }}</h3>
+            </div>
+
+            <div class="detail-item">
+                <p>Department</p>
+                <h3>{{ student.department }}</h3>
+            </div>
+
+            <div class="detail-item">
+                <p>Year of Study</p>
+                <h3>{{ student.year_of_study }}</h3>
+            </div>
+
+            <div class="detail-item">
+                <p>Account Created</p>
+                <h3>{{ student.created_at }}</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- EVENT REGISTRATION HISTORY -->
+
+    <div class="card">
+
+        <h2>📅 Event Registration History</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Event Date</th>
+                        <th>Venue</th>
+                        <th>Registration Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for registration in registrations %}
+
+                    <tr>
+                        <td>{{ registration.event_name }}</td>
+                        <td>{{ registration.event_date }}</td>
+                        <td>{{ registration.venue }}</td>
+                        <td>{{ registration.registration_date }}</td>
+                        <td>{{ registration.status }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            This student has not registered for any events.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
